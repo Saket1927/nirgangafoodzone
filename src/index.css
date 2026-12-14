@@ -87,9 +87,9 @@ button {
 
 .container {
   width: 100%;
-  max-width: 1240px;
+  max-width: 1520px;
   margin-inline: auto;
-  padding-inline: clamp(1rem, 3.5vw, 2.5rem);
+  padding-inline: clamp(1rem, 2.2vw, 2rem);
 }
 
 /* ========================
@@ -1378,7 +1378,7 @@ button {
    QUOTATION BUILDER & FORMS
    ======================== */
 .quote-container {
-  max-width: 880px;
+  max-width: 1040px;
 }
 
 .quote-progress {
