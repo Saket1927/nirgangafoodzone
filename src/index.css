@@ -2451,3 +2451,105 @@ button {
     gap: 0.25rem;
   }
 }
+
+
+/* ========================
+   WHATSAPP DUAL NUMBER CHOOSER
+   ======================== */
+.floating-wa-wrap {
+  position: fixed;
+  right: 1.35rem;
+  bottom: 1.35rem;
+  z-index: 85;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.65rem;
+}
+
+.floating-wa-wrap .floating-whatsapp {
+  position: static;
+}
+
+.wa-chooser-popover {
+  width: 280px;
+  background-color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 0.9rem;
+  animation: heroRise 0.2s var(--ease) both;
+}
+
+.wa-chooser-popover__head {
+  margin-bottom: 0.7rem;
+}
+
+.wa-chooser-popover__head strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--navy);
+}
+
+.wa-chooser-popover__head span {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.wa-chooser-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.wa-chooser-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.68rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--cream);
+  color: var(--navy);
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.wa-chooser-item:hover {
+  border-color: #1B7A43;
+  transform: translateY(-1px);
+}
+
+.wa-chooser-item svg {
+  color: #1B7A43;
+  flex-shrink: 0;
+}
+
+.wa-chooser-item span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.wa-chooser-item strong {
+  font-size: 0.9rem;
+  color: var(--navy);
+}
+
+.wa-chooser-item small {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.contact-wa-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 760px) {
+  .floating-wa-wrap {
+    display: none;
+  }
+}

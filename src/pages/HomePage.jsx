@@ -17,14 +17,13 @@ import {
   ShieldCheckIcon,
   WhatsAppIcon,
 } from '../components/Icons.jsx';
-import { buildWhatsAppUrl } from '../utils/config.js';
+import { DEFAULT_WHATSAPP_MESSAGE } from '../utils/config.js';
 
 const PILLAR_ICONS = [LeafIcon, ShieldCheckIcon, ClockIcon, LayersIcon];
 
-export default function HomePage({ config }) {
+export default function HomePage({ onOpenWhatsApp }) {
   const carouselRef = useRef(null);
   const [activeSlide, setActiveSlide] = useState(0);
-  const whatsappUrl = buildWhatsAppUrl(config.whatsappNumber);
 
   const scrollCarousel = (dir) => {
     const el = carouselRef.current;
@@ -313,21 +312,14 @@ export default function HomePage({ config }) {
                 Request a Bulk Quote
                 <ArrowRightIcon size={16} />
               </Link>
-              {whatsappUrl ? (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-white-outline btn-lg"
-                >
-                  <WhatsAppIcon size={17} />
-                  Chat on WhatsApp
-                </a>
-              ) : (
-                <Link to="/contact" className="btn btn-white-outline btn-lg">
-                  Contact Us Directly
-                </Link>
-              )}
+              <button
+                type="button"
+                onClick={() => onOpenWhatsApp?.(DEFAULT_WHATSAPP_MESSAGE)}
+                className="btn btn-white-outline btn-lg"
+              >
+                <WhatsAppIcon size={17} />
+                Chat on WhatsApp
+              </button>
             </div>
           </div>
         </div>

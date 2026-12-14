@@ -22,16 +22,17 @@ export function getRecipients() {
 
 export function getEmailProviderStatus() {
   if (process.env.RESEND_API_KEY?.trim()) {
-    return { configured: true, provider: 'resend' };
+    const hasVerifiedSender = Boolean(process.env.LEAD_EMAIL_FROM?.trim());
+    return { configured: hasVerifiedSender, provider: 'resend', hasVerifiedSender };
   }
   if (
     process.env.SMTP_HOST?.trim() &&
     process.env.SMTP_USER?.trim() &&
     process.env.SMTP_PASS?.trim()
   ) {
-    return { configured: true, provider: 'smtp' };
+    return { configured: true, provider: 'smtp', hasVerifiedSender: true };
   }
-  return { configured: false, provider: 'none' };
+  return { configured: false, provider: 'none', hasVerifiedSender: false };
 }
 
 function escapeHtml(str) {
@@ -216,7 +217,14 @@ export async function sendLeadEmails(data, enquiryId, submittedAt) {
 
   const resendKey = process.env.RESEND_API_KEY?.trim();
   if (resendKey) {
-    const from = process.env.LEAD_EMAIL_FROM?.trim() || 'Nirgangaa Food Zone <onboarding@resend.dev>';
+    const from = process.env.LEAD_EMAIL_FROM?.trim();
+    if (!from) {
+      const err = new Error(
+        'Verified sender email (LEAD_EMAIL_FROM) is not configured on the server.'
+      );
+      err.code = 'EMAIL_NOT_CONFIGURED';
+      throw err;
+    }
     const resp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {

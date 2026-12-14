@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { buildWhatsAppUrl } from '../utils/config.js';
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/config.js';
 import { ArrowRightIcon, WhatsAppIcon } from './Icons.jsx';
 import { REAL_DISH_GALLERY } from '../data/catalog.js';
 import ThemeSwitcher from './ThemeSwitcher.jsx';
@@ -13,16 +13,47 @@ const NAV_LINKS = [
   { to: '/contact', label: 'Contact' },
 ];
 
-export default function Layout({ children, config, theme, onChangeTheme }) {
+export default function Layout({
+  children,
+  config,
+  theme,
+  onChangeTheme,
+  waChooserMessage,
+  onOpenWhatsApp,
+  onCloseWhatsApp,
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [waNoticeOpen, setWaNoticeOpen] = useState(false);
+  const [floatingWaOpen, setFloatingWaOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
+  const floatingWaRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
     setMobileOpen(false);
+    setFloatingWaOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    const onOutside = (e) => {
+      if (floatingWaRef.current && !floatingWaRef.current.contains(e.target)) {
+        setFloatingWaOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setFloatingWaOpen(false);
+        onCloseWhatsApp?.();
+        setCreditsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onCloseWhatsApp]);
 
   useEffect(() => {
     const els = document.querySelectorAll('.reveal');
@@ -45,14 +76,7 @@ export default function Layout({ children, config, theme, onChangeTheme }) {
     return () => observer.disconnect();
   }, [location.pathname]);
 
-  const whatsappUrl = buildWhatsAppUrl(config.whatsappNumber);
-
-  const handleWhatsAppClick = (e) => {
-    if (!whatsappUrl) {
-      e.preventDefault();
-      setWaNoticeOpen(true);
-    }
-  };
+  const contacts = config.whatsappContacts || [];
 
   return (
     <div className="site-shell">
@@ -186,15 +210,13 @@ export default function Layout({ children, config, theme, onChangeTheme }) {
               <ul className="footer-links">
                 <li><Link to="/quote">Request a Bulk Quotation</Link></li>
                 <li>
-                  {whatsappUrl ? (
-                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                      WhatsApp Enquiry
-                    </a>
-                  ) : (
-                    <button type="button" className="footer-btn-link" onClick={() => setWaNoticeOpen(true)}>
-                      WhatsApp Enquiry
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="footer-btn-link"
+                    onClick={() => onOpenWhatsApp?.(DEFAULT_WHATSAPP_MESSAGE)}
+                  >
+                    WhatsApp Enquiry
+                  </button>
                 </li>
                 <li>
                   {config.businessEmail ? (
@@ -225,19 +247,50 @@ export default function Layout({ children, config, theme, onChangeTheme }) {
         </div>
       </footer>
 
-      {/* Floating WhatsApp CTA */}
-      <a
-        href={whatsappUrl || '#whatsapp-pending'}
-        target={whatsappUrl ? '_blank' : undefined}
-        rel={whatsappUrl ? 'noopener noreferrer' : undefined}
-        onClick={handleWhatsAppClick}
-        className="floating-whatsapp"
-        aria-label="Enquire on WhatsApp"
-        title="Enquire on WhatsApp"
-      >
-        <WhatsAppIcon size={22} />
-        <span className="floating-whatsapp__text">WhatsApp</span>
-      </a>
+      {/* Floating WhatsApp CTA with Number Chooser */}
+      <div className="floating-wa-wrap" ref={floatingWaRef}>
+        {floatingWaOpen && (
+          <div
+            className="wa-chooser-popover"
+            role="dialog"
+            aria-label="Choose WhatsApp number"
+          >
+            <div className="wa-chooser-popover__head">
+              <strong>Chat on WhatsApp</strong>
+              <span>Select a number to start your enquiry</span>
+            </div>
+            <div className="wa-chooser-list">
+              {contacts.map((c) => (
+                <a
+                  key={c.id}
+                  href={buildWhatsAppUrl(c.number, DEFAULT_WHATSAPP_MESSAGE)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wa-chooser-item"
+                  onClick={() => setFloatingWaOpen(false)}
+                >
+                  <WhatsAppIcon size={18} />
+                  <span>
+                    <strong>{c.display}</strong>
+                    <small>{c.label}</small>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <button
+          type="button"
+          className="floating-whatsapp"
+          aria-label="Enquire on WhatsApp"
+          aria-expanded={floatingWaOpen}
+          onClick={() => setFloatingWaOpen((o) => !o)}
+        >
+          <WhatsAppIcon size={22} />
+          <span className="floating-whatsapp__text">WhatsApp</span>
+        </button>
+      </div>
 
       {/* Sticky Mobile Bottom Quote Bar */}
       {location.pathname !== '/quote' && (
@@ -246,45 +299,55 @@ export default function Layout({ children, config, theme, onChangeTheme }) {
             Request Bulk Quote
             <ArrowRightIcon size={15} />
           </Link>
-          <a
-            href={whatsappUrl || '#whatsapp-pending'}
-            target={whatsappUrl ? '_blank' : undefined}
-            rel={whatsappUrl ? 'noopener noreferrer' : undefined}
-            onClick={handleWhatsAppClick}
+          <button
+            type="button"
+            onClick={() => onOpenWhatsApp?.(DEFAULT_WHATSAPP_MESSAGE)}
             className="btn btn-navy-outline mobile-sticky-wa"
             aria-label="WhatsApp"
           >
             <WhatsAppIcon size={18} />
-          </a>
+          </button>
         </div>
       )}
 
-      {waNoticeOpen && (
+      {waChooserMessage && (
         <div
           className="modal-overlay"
           role="dialog"
           aria-modal="true"
+          aria-label="Choose WhatsApp enquiry number"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setWaNoticeOpen(false);
+            if (e.target === e.currentTarget) onCloseWhatsApp?.();
           }}
         >
           <div className="modal-box">
-            <h3>WhatsApp Enquiry</h3>
+            <h3>Chat on WhatsApp</h3>
             <p>
-              Direct WhatsApp chat will be enabled as soon as the business WhatsApp number is confirmed. In the meantime, please submit our quotation or contact form and our team will reach out promptly.
+              Select either Nirgangaa Food Zone WhatsApp number below to start chatting with your prefilled bulk food packet enquiry:
             </p>
-            <div className="modal-actions">
-              <Link
-                to="/quote"
-                className="btn btn-gold"
-                onClick={() => setWaNoticeOpen(false)}
-              >
-                Open Quotation Form
-              </Link>
+            <div className="wa-chooser-list">
+              {contacts.map((c) => (
+                <a
+                  key={c.id}
+                  href={buildWhatsAppUrl(c.number, waChooserMessage)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wa-chooser-item"
+                  onClick={() => onCloseWhatsApp?.()}
+                >
+                  <WhatsAppIcon size={19} />
+                  <span>
+                    <strong>{c.display}</strong>
+                    <small>{c.label}</small>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <div className="modal-actions" style={{ marginTop: '1.25rem' }}>
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => setWaNoticeOpen(false)}
+                onClick={() => onCloseWhatsApp?.()}
               >
                 Close
               </button>

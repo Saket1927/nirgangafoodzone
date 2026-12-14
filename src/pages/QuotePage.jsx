@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { INDUSTRIES, PACKET_CATEGORIES, QUANTITY_SHORTCUTS } from '../data/catalog.js';
 import { ArrowRightIcon, CheckCircleIcon, WhatsAppIcon } from '../components/Icons.jsx';
 import NgLoader from '../components/NgLoader.jsx';
-import { buildWhatsAppUrl } from '../utils/config.js';
 
 const STEPS = [
   { num: 1, label: 'Food Requirement' },
@@ -12,7 +11,7 @@ const STEPS = [
   { num: 4, label: 'Contact Details' },
 ];
 
-export default function QuotePage({ config }) {
+export default function QuotePage({ onOpenWhatsApp }) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -205,7 +204,6 @@ export default function QuotePage({ config }) {
 
   const categoryLabel = selectedCategoryObjects.map((c) => c.name).join(', ') || 'Food Packets';
   const waText = `Hello Nirgangaa Food Zone, I would like a bulk quotation for ${categoryLabel} (Quantity: ${form.quantity || 'TBD'}${form.deliveryLocation ? `, Location: ${form.deliveryLocation}` : ''}).`;
-  const waUrl = buildWhatsAppUrl(config.whatsappNumber, waText);
 
   const todayIso = new Date().toISOString().split('T')[0];
 
@@ -283,16 +281,13 @@ export default function QuotePage({ config }) {
                   <button type="submit" className="btn btn-sm btn-gold">
                     Retry Submission
                   </button>
-                  {waUrl && (
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-sm btn-navy-outline"
-                    >
-                      <WhatsAppIcon size={15} /> Send via WhatsApp
-                    </a>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpenWhatsApp?.(waText)}
+                    className="btn btn-sm btn-navy-outline"
+                  >
+                    <WhatsAppIcon size={15} /> Send via WhatsApp
+                  </button>
                 </div>
               </div>
             )}

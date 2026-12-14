@@ -1,8 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { CheckCircleIcon, WhatsAppIcon } from '../components/Icons.jsx';
-import { buildWhatsAppUrl } from '../utils/config.js';
 
-export default function QuoteSuccessPage({ config }) {
+export default function QuoteSuccessPage({ onOpenWhatsApp }) {
   const location = useLocation();
   const state = location.state || {};
 
@@ -33,7 +32,6 @@ export default function QuoteSuccessPage({ config }) {
     ? state.categories.join(', ')
     : 'Food Packets';
   const waMsg = `Hello Nirgangaa Food Zone, I just submitted enquiry ${state.enquiryId || ''} for ${catText}${state.quantity ? ` (${state.quantity} packets)` : ''}. Please share the quotation.`;
-  const waUrl = buildWhatsAppUrl(config.whatsappNumber, waMsg);
 
   return (
     <section className="section section-cream success-section">
@@ -55,17 +53,14 @@ export default function QuoteSuccessPage({ config }) {
         )}
 
         <div className="success-actions">
-          {waUrl && (
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-gold btn-lg"
-            >
-              <WhatsAppIcon size={18} />
-              Chat on WhatsApp
-            </a>
-          )}
+          <button
+            type="button"
+            onClick={() => onOpenWhatsApp?.(waMsg)}
+            className="btn btn-gold btn-lg"
+          >
+            <WhatsAppIcon size={18} />
+            Chat on WhatsApp
+          </button>
           <Link to="/" className="btn btn-navy-outline btn-lg">
             Back to Home
           </Link>

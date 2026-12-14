@@ -9,7 +9,7 @@ import QuotePage from './pages/QuotePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import QuoteSuccessPage from './pages/QuoteSuccessPage.jsx';
-import { DEFAULT_CONFIG } from './utils/config.js';
+import { DEFAULT_CONFIG, DEFAULT_WHATSAPP_MESSAGE, normalizeWhatsAppContacts } from './utils/config.js';
 
 const PAGE_META = {
   '/': {
@@ -51,6 +51,7 @@ const PAGE_META = {
 function AppRoutes({ config, theme, onChangeTheme }) {
   const location = useLocation();
   const [routeLoading, setRouteLoading] = useState(false);
+  const [waChooserMessage, setWaChooserMessage] = useState(null);
   const firstRender = useRef(true);
 
   useEffect(() => {
@@ -74,21 +75,32 @@ function AppRoutes({ config, theme, onChangeTheme }) {
     return () => clearTimeout(timer);
   }, [location.pathname]);
 
+  const openWhatsAppChooser = (msg) => {
+    setWaChooserMessage(msg || DEFAULT_WHATSAPP_MESSAGE);
+  };
+
   return (
-    <Layout config={config} theme={theme} onChangeTheme={onChangeTheme}>
+    <Layout
+      config={config}
+      theme={theme}
+      onChangeTheme={onChangeTheme}
+      waChooserMessage={waChooserMessage}
+      onOpenWhatsApp={openWhatsAppChooser}
+      onCloseWhatsApp={() => setWaChooserMessage(null)}
+    >
       {routeLoading && (
         <div className="route-loader-bar" aria-hidden="true">
           <NgLoader size="sm" variant="cream" label="" />
         </div>
       )}
       <Routes>
-        <Route path="/" element={<HomePage config={config} />} />
+        <Route path="/" element={<HomePage onOpenWhatsApp={openWhatsAppChooser} />} />
         <Route path="/food-packets" element={<FoodPacketsPage />} />
         <Route path="/industries" element={<IndustriesPage />} />
-        <Route path="/quote" element={<QuotePage config={config} />} />
+        <Route path="/quote" element={<QuotePage onOpenWhatsApp={openWhatsAppChooser} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/contact" element={<ContactPage config={config} />} />
-        <Route path="/quote-success" element={<QuoteSuccessPage config={config} />} />
+        <Route path="/quote-success" element={<QuoteSuccessPage onOpenWhatsApp={openWhatsAppChooser} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
@@ -119,7 +131,9 @@ export default function App() {
       .then((data) => {
         if (!data) return;
         setConfig((prev) => ({
-          whatsappNumber: data.whatsappNumber || prev.whatsappNumber,
+          whatsappContacts: data.whatsappNumbers
+            ? normalizeWhatsAppContacts(data.whatsappNumbers)
+            : prev.whatsappContacts,
           businessEmail: data.businessEmail || prev.businessEmail,
           businessLocation: data.businessLocation || prev.businessLocation,
         }));

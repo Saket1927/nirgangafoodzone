@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PACKET_CATEGORIES } from '../data/catalog.js';
 import { ArrowRightIcon, MailIcon, MapPinIcon, WhatsAppIcon } from '../components/Icons.jsx';
 import NgLoader from '../components/NgLoader.jsx';
-import { buildWhatsAppUrl } from '../utils/config.js';
+import { buildWhatsAppUrl, DEFAULT_WHATSAPP_MESSAGE } from '../utils/config.js';
 
 export default function ContactPage({ config }) {
   const navigate = useNavigate();
@@ -24,7 +24,7 @@ export default function ContactPage({ config }) {
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const whatsappUrl = buildWhatsAppUrl(config.whatsappNumber);
+  const contacts = config.whatsappContacts || [];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -113,21 +113,21 @@ export default function ContactPage({ config }) {
                 </span>
                 <div>
                   <h3>WhatsApp Enquiry</h3>
-                  {whatsappUrl ? (
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn btn-sm btn-gold"
-                      style={{ marginTop: '0.45rem' }}
-                    >
-                      Chat on WhatsApp
-                    </a>
-                  ) : (
-                    <p className="muted-note">
-                      Direct WhatsApp support will be updated shortly—please submit the enquiry form for a prompt callback.
-                    </p>
-                  )}
+                  <p>Choose either number to message us with your bulk order enquiry:</p>
+                  <div className="contact-wa-buttons">
+                    {contacts.map((c) => (
+                      <a
+                        key={c.id}
+                        href={buildWhatsAppUrl(c.number, DEFAULT_WHATSAPP_MESSAGE)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-sm btn-gold"
+                      >
+                        <WhatsAppIcon size={15} />
+                        {c.display}
+                      </a>
+                    ))}
+                  </div>
                 </div>
               </div>
 
