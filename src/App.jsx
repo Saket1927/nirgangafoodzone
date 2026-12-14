@@ -48,7 +48,7 @@ const PAGE_META = {
   },
 };
 
-function AppRoutes({ config }) {
+function AppRoutes({ config, theme, onChangeTheme }) {
   const location = useLocation();
   const [routeLoading, setRouteLoading] = useState(false);
   const firstRender = useRef(true);
@@ -75,7 +75,7 @@ function AppRoutes({ config }) {
   }, [location.pathname]);
 
   return (
-    <Layout config={config}>
+    <Layout config={config} theme={theme} onChangeTheme={onChangeTheme}>
       {routeLoading && (
         <div className="route-loader-bar" aria-hidden="true">
           <NgLoader size="sm" variant="cream" label="" />
@@ -98,6 +98,20 @@ function AppRoutes({ config }) {
 export default function App() {
   const [config, setConfig] = useState(DEFAULT_CONFIG);
   const [initialLoading, setInitialLoading] = useState(true);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('ng-theme') || 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      localStorage.setItem('ng-theme', theme);
+    } catch {}
+  }, [theme]);
 
   useEffect(() => {
     fetch('/api/config')
@@ -129,7 +143,7 @@ export default function App() {
           label="Nirgangaa Food Zone"
         />
       )}
-      <AppRoutes config={config} />
+      <AppRoutes config={config} theme={theme} onChangeTheme={setTheme} />
     </BrowserRouter>
   );
 }

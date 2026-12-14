@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { buildWhatsAppUrl } from '../utils/config.js';
 import { ArrowRightIcon, WhatsAppIcon } from './Icons.jsx';
 import { REAL_DISH_GALLERY } from '../data/catalog.js';
+import ThemeSwitcher from './ThemeSwitcher.jsx';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -12,7 +13,7 @@ const NAV_LINKS = [
   { to: '/contact', label: 'Contact' },
 ];
 
-export default function Layout({ children, config }) {
+export default function Layout({ children, config, theme, onChangeTheme }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [waNoticeOpen, setWaNoticeOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
@@ -87,6 +88,7 @@ export default function Layout({ children, config }) {
           </nav>
 
           <div className="nav-actions">
+            <ThemeSwitcher theme={theme} onChangeTheme={onChangeTheme} />
             <Link to="/quote" className="btn btn-gold nav-quote-btn">
               Get a Quote
               <ArrowRightIcon size={15} />
@@ -136,6 +138,7 @@ export default function Layout({ children, config }) {
                 Request a Bulk Quote
                 <ArrowRightIcon size={16} />
               </Link>
+              <ThemeSwitcher theme={theme} onChangeTheme={onChangeTheme} mobile />
             </div>
           </div>
         )}
