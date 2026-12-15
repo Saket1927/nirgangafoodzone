@@ -1044,14 +1044,7 @@ button {
   font-family: var(--font-serif);
   font-size: 1.18rem;
   color: var(--navy);
-  margin-bottom: 0.35rem;
-}
-
-.dish-credit {
-  display: block;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-  line-height: 1.35;
+  margin-bottom: 0;
 }
 
 @media (max-width: 1060px) {

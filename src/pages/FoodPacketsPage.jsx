@@ -105,7 +105,6 @@ export default function FoodPacketsPage() {
                 <figcaption>
                   <span className="dish-cat">{dish.category}</span>
                   <h3>{dish.title}</h3>
-                  <span className="dish-credit">{dish.credit}</span>
                 </figcaption>
               </figure>
             ))}
